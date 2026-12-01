@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Clippe, partage, gagne : sois payé pour chaque 1 000 vues sur BéninArtclip."
+    />
+    <title>BéninArtclip – Clippe, partage, gagne</title>
+    <link rel="stylesheet" href="style.css?v=20261201g" />
+  </head>
+  <body>
+    <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
+    <div class="top">
+      <div class="logo"><i>‹/›</i> BéninArtclip<u></u></div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <span class="badge" id="roleBadge" data-role="guest">Visiteur</span>
+        <button class="pill" id="admBtn" hidden>🎛 Espace admin</button
+        ><button class="pill" id="authBtn"><span class="btn-label">Connexion</span><span class="btn-spin" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <main>
+      <div id="off" class="card" hidden></div>
+
+      <section id="home" class="on">
+        <h1 id="hi">Salut.</h1>
+        <p class="mu">
+          Clippe, partage, gagne : tu es payé pour chaque 1 000 vues.
+        </p>
+        <div class="card" id="needP" hidden>
+          <b>Crée ton profil</b>
+          <p class="mu">
+            Choisis un pseudo pour apparaître au classement et être payé.
+          </p>
+          <button class="b sm" data-go="gains">Créer mon profil</button>
+        </div>
+        <div id="notif"></div>
+        <div class="card hl">
+          <div class="row">
+            <span class="eb">Ton solde</span
+            ><a
+              href="#"
+              data-go="gains"
+              style="text-decoration: none; font-weight: 700"
+              >Historique ›</a
+            >
+          </div>
+          <div class="row">
+            <div>
+              <div class="big" id="hBal"></div>
+              <div class="pg"><i id="hPg"></i></div>
+              <p class="mu" id="hMin">Versé à partir de 5 000 FCFA</p>
+              <p><b id="hTot"></b> <span class="mu">depuis le début</span></p>
+            </div>
+            <svg
+              id="spark"
+              class="sp"
+              viewBox="0 0 100 40"
+              preserveAspectRatio="none"
+            ></svg>
+          </div>
+        </div>
+        <button class="cta" data-go="dep">Déposer un clip</button>
+        <div class="card" id="how" hidden>
+          <b>Comment ça marche</b>
+          <p class="mu">
+            1. Choisis une campagne et lis le brief.<br />2. Crée ton clip et
+            publie-le sur TikTok, Reels ou Shorts.<br />3. Colle le lien : après
+            validation, tu gagnes selon tes vues.<br />4. Reçois ton paiement
+            Mobile Money (MTN / Moov) dès 5 000 FCFA.
+          </p>
+        </div>
+        <div class="row" id="homeCampsHead">
+          <h2 style="margin: 10px 0">Campagnes en cours</h2>
+          <a
+            href="#"
+            data-go="camps"
+            style="text-decoration: none; font-weight: 700"
+            >Tout voir ›</a
+          >
+        </div>
+        <div id="hCamps"></div>
+        <div id="guestCta" class="card hl" hidden>
+          <b>Prêt à gagner avec tes clips ?</b>
+          <p class="mu">
+            Connecte-toi ou crée un compte pour déposer tes clips, suivre tes vues
+            et recevoir tes paiements.
+          </p>
+          <button class="cta" data-go="auth" style="margin-bottom:0">
+            Connexion / Inscription
+          </button>
+        </div>
+      </section>
+
+      <section id="camps">
+        <h1>Campagnes</h1>
+        <p class="mu" id="cSub"></p>
+        <div class="chips" id="chips">
+          <button data-f="cur" class="on">En cours</button
+          ><button data-f="boost">⚡ Boostées</button
+          ><button data-f="end">Terminées</button>
+        </div>
+        <div id="campList"></div>
+      </section>
+
+      <section id="auth">
+        <div id="loginBox">
+          <h1>Connexion</h1>
+          <p class="mu">
+            Connecte-toi pour accéder à ton espace clippeur.
+          </p>
+          <div class="card">
+            <input
+              id="aE"
+              type="email"
+              placeholder="E-mail"
+              aria-label="E-mail"
+              autocomplete="email"
+            /><input
+              id="aP"
+              type="password"
+              placeholder="Mot de passe"
+              aria-label="Mot de passe"
+              autocomplete="current-password"
+            /><button class="cta" id="aIn" style="margin: 4px 0">
+              <span class="btn-label">Se connecter</span><span class="btn-spin" aria-hidden="true"></span>
+            </button>
+            <p class="mu" style="text-align:center;margin:12px 0 4px">
+              Pas encore de compte ?
+              <a href="#" id="showSignup">S’inscrire comme clippeur</a>
+            </p>
+            <p class="mu" style="text-align:center">
+              <a href="#" id="aFg">Mot de passe oublié ?</a>
+            </p>
+            <p class="mu form-message" id="aMsg" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div id="signupBox" hidden>
+          <h1>Inscription clippeur</h1>
+          <p class="mu">
+            Crée ton compte pour déposer tes clips et suivre tes gains.
+          </p>
+          <div class="card">
+            <div class="grid" style="gap:0 10px;margin-bottom:0">
+              <input
+                id="rFirst"
+                placeholder="Prénom"
+                aria-label="Prénom"
+                autocomplete="given-name"
+                maxlength="40"
+              /><input
+                id="rLast"
+                placeholder="Nom"
+                aria-label="Nom"
+                autocomplete="family-name"
+                maxlength="40"
+              />
+            </div>
+            <input
+              id="rE"
+              type="email"
+              placeholder="E-mail"
+              aria-label="E-mail"
+              autocomplete="email"
+            /><input
+              id="rP"
+              type="password"
+              placeholder="Mot de passe (6 caractères min.)"
+              aria-label="Mot de passe"
+              autocomplete="new-password"
+            /><input
+              id="rP2"
+              type="password"
+              placeholder="Confirmer le mot de passe"
+              aria-label="Confirmer le mot de passe"
+              autocomplete="new-password"
+            /><button class="cta" id="aUp" style="margin: 4px 0">
+              <span class="btn-label">Créer mon compte</span><span class="btn-spin" aria-hidden="true"></span>
+            </button>
+            <p class="mu" style="text-align:center;margin:12px 0 4px">
+              Déjà un compte ?
+              <a href="#" id="showLogin">Se connecter</a>
+            </p>
+            <p class="mu form-message" id="rMsg" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pw">
+        <h1>Nouveau mot de passe</h1>
+        <p class="mu">Choisis un nouveau mot de passe pour ton compte.</p>
+        <div class="card">
+          <input
+            id="nP"
+            type="password"
+            placeholder="Nouveau mot de passe (6 caractères min.)"
+            aria-label="Nouveau mot de passe"
+            autocomplete="new-password"
+          /><button class="cta" id="nSave" style="margin: 4px 0">
+            <span class="btn-label">Enregistrer</span><span class="btn-spin" aria-hidden="true"></span>
+          </button>
+          <p class="mu form-message" id="nMsg" aria-live="polite"></p>
+          <button class="b s" data-go="home">Retour</button>
+        </div>
+      </section>
+
+      <section id="det"></section>
+
+      <section id="dep">
+        <h1>Déposer un clip</h1>
+        <p class="mu">
+          Publie ton clip sur TikTok, Reels ou Shorts, puis colle le lien ici.
+          Il sera modéré avant validation.
+        </p>
+        <div class="card">
+          <select id="sCamp" aria-label="Campagne"></select
+          ><input
+            id="sUrl"
+            type="url"
+            placeholder="Lien de ton clip (https://…)"
+            aria-label="Lien de ton clip"
+          /><button class="cta" id="sendC" style="margin: 4px 0">
+            Envoyer pour modération
+          </button>
+          <p class="mu" id="sMsg"></p>
+        </div>
+        <h2>Mes clips</h2>
+        <div id="myClips"></div>
+      </section>
+
+      <section id="gains">
+        <span class="eb">Portefeuille</span>
+        <h1>Gains</h1>
+        <div class="card hl">
+          <span class="eb">Ton solde</span>
+          <div class="big" id="gBal"></div>
+          <p class="mu">Versé à partir de 5 000 FCFA · Mobile Money</p>
+          <div class="grid g3" style="margin: 14px 0 0">
+            <div>
+              <b id="gTot" style="font-size: 18px"></b><br /><small class="mu"
+                >Gagné au total</small
+              >
+            </div>
+            <div>
+              <b id="gPaid" style="font-size: 18px"></b><br /><small class="mu"
+                >Déjà versé</small
+              >
+            </div>
+            <div>
+              <b id="gViews" style="font-size: 18px"></b><br /><small class="mu"
+                >Vues · clips</small
+              >
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Historique des paiements</h3>
+          <div id="payHist"></div>
+        </div>
+        <div class="card">
+          <h3>Mon profil</h3>
+          <p class="mu">
+            Mets à jour ton pseudo ou ton numéro Mobile Money.
+          </p>
+          <input
+            id="pName"
+            placeholder="Pseudo (affiché au classement)"
+            aria-label="Pseudo"
+            maxlength="30"
+          /><input
+            id="pPay"
+            placeholder="Numéro Mobile Money (privé, vu par l’admin seulement)"
+            aria-label="Numéro Mobile Money"
+            maxlength="20"
+          /><button class="b" id="saveP">Enregistrer mon profil</button
+          ><button class="b s" id="chPw" style="margin-top: 8px">
+            Changer mon mot de passe
+          </button>
+          <p class="mu form-message" id="profileMsg" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="rank">
+        <span class="eb" id="rSub"></span>
+        <h1>Classement</h1>
+        <div class="chips" id="rchips">
+          <button data-r="v" class="on">Par vues</button
+          ><button data-r="g">Par gains</button>
+        </div>
+        <div class="card hl me" id="rMe" hidden></div>
+        <div class="pod" id="pod"></div>
+        <h2>Tous les clippeurs</h2>
+        <div id="topList"></div>
+      </section>
+
+      <section id="adm">
+        <div class="row admin-heading">
+          <div>
+            <span class="eb">Gestion de la plateforme</span>
+            <h1>Espace admin</h1>
+          </div>
+          <button class="b s" data-go="home">Retour à l’espace clippeur</button>
+        </div>
+        <p id="admMsg" class="mu form-message" aria-live="polite"></p>
+        <div class="grid" id="admStats"></div>
+        <div class="card">
+          <h3>Publier une campagne</h3>
+          <input id="cT" placeholder="Artiste / titre (ex. Laura Smet)" /><input
+            id="cS"
+            placeholder="Titre du son (ex. The Penelopes)"
+          />
+          <textarea
+            id="cD"
+            rows="3"
+            placeholder="Le brief : consignes, règles, hashtags…"
+          ></textarea>
+          <label class="mu">📷 Photo de l’artiste</label
+          ><input id="cI" type="file" accept="image/*" /><input
+            id="cL"
+            type="url"
+            placeholder="Lien du contenu source (Drive, YouTube…)"
+          />
+          <input
+            id="cR"
+            type="number"
+            min="1"
+            step="any"
+            placeholder="FCFA pour 1 000 vues (ex. 500)"
+          /><input
+            id="cB"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="Budget total FCFA (ex. 200000)"
+          />
+          <input id="cE" type="date" /><label class="mu"
+            ><input
+              type="checkbox"
+              id="cBo"
+              style="width: auto; margin-right: 6px"
+            />Campagne boostée ⚡</label
+          ><br /><br />
+          <button class="b" id="addC">Publier la campagne</button>
+        </div>
+        <h2>Modération <span class="tag w" id="nPend">0</span></h2>
+        <div id="modList"></div>
+        <h2>Clips validés – vues</h2>
+        <p class="mu">
+          Saisis les vues actuelles : les gains se recalculent seuls.
+        </p>
+        <div id="clipList"></div>
+        <h2>Clippeurs et paiements</h2>
+        <div id="payList"></div>
+        <h2>Campagnes</h2>
+        <div id="admCamps"></div>
+      </section>
+      
+    </main>
+    <nav>
+      <div id="nav">
+        <button data-go="home" class="on"><em>🏠</em>Accueil</button
+        ><button data-go="camps"><em>📚</em>Campagnes</button
+        ><button data-go="dep" class="plus"><em>+</em>Déposer</button
+        ><button data-go="gains"><em>💰</em>Gains</button
+        ><button data-go="rank"><em>🏆</em>Classement</button>
+      </div>
+    </nav>
+
+    <dialog id="logoutDialog" class="modal">
+      <h3>Se déconnecter ?</h3>
+      <p class="mu">Tu vas quitter ton espace et revenir à l’accueil principal.</p>
+      <div class="row" style="justify-content:flex-end;gap:8px">
+        <button class="b s" id="logoutCancel">Annuler</button>
+        <button class="b d" id="logoutConfirm">Se déconnecter</button>
+      </div>
+    </dialog>
+
+    <script>
+      /* Filet de sécurité : alerte si les modules ES n'ont pas démarré. */
+      window.__bapBooted = false;
+      setTimeout(function () {
+        if (window.__bapBooted) return;
+        var off = document.getElementById("off");
+        if (!off) return;
+        off.hidden = false;
+        off.textContent =
+          "L’application ne s’est pas lancée. Ouvre-la via http://localhost:5173/ (npm run dev), puis vérifie la connexion au CDN jsDelivr. Console (F12) pour le détail.";
+      }, 4000);
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm"
+        }
+      }
+    </script>
+    <script type="module" src="./src/main.js?v=20261201g"></script>
+  
+</body>
+</html>  

@@ -1,0 +1,11 @@
+{
+  "name": "beninartclip",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Plateforme de clippage BéninArtclip — SPA statique sans build",
+  "scripts": {
+    "dev": "python3 -m http.server 5173",
+    "check": "for f in $(find src -name '*.js'); do node --check \"$f\" || exit 1; done"
+  }
+}
