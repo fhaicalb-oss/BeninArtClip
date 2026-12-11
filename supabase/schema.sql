@@ -359,3 +359,8 @@ end $$;
 -- Base existante : exécute supabase/migrate_from_docs.sql juste après ce
 -- fichier. Il copie les données de l'ancienne table `docs` vers les nouvelles
 -- tables sans rien supprimer, puis affiche un décompte de contrôle.
+--
+-- Puis exécute supabase/admin_audit.sql pour activer :
+--   - l'historique de modération (reviewed_by / reviewed_at / review_note) ;
+--   - l'audit des paiements (admin_id) ;
+--   - le journal d'administration (admin_log).

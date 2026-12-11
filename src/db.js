@@ -10,6 +10,7 @@ export const TABLES = Object.freeze({
   clippers: "clippers",
   payouts: "payouts",
   payinfo: "payinfo",
+  adminLog: "admin_log",
 });
 
 let client = null;
@@ -38,7 +39,10 @@ async function refresh(key) {
   if (!listeners?.size) return;
   const { data, error } = await client.from(TABLES[key]).select("*");
   if (error) {
-    console.error(`[db] lecture de ${key} :`, error.message);
+    // Le journal est optionnel tant que supabase/admin_audit.sql n'est pas appliqué.
+    if (key !== "adminLog") {
+      console.error(`[db] lecture de ${key} :`, error.message);
+    }
     return;
   }
   listeners.forEach((fn) => fn(data ?? []));

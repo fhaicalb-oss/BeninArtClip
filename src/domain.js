@@ -44,6 +44,12 @@ export const statsFor = (userId) => {
 export const clipperName = (userId) =>
   data.clippers.find((row) => row.user_id === userId)?.name || "Clippeur";
 
+/** Nom lisible pour un admin qui n'a pas forcément de profil clippeur. */
+export const actorName = (userId) => {
+  if (!userId) return "—";
+  return data.clippers.find((row) => row.user_id === userId)?.name || "Admin";
+};
+
 export const payOf = (userId) =>
   data.payinfo.find((row) => row.user_id === userId)?.pay || "";
 

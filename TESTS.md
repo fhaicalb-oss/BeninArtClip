@@ -1,21 +1,23 @@
 # Plan de test — BéninArtclip
 
-À suivre après avoir appliqué `supabase/schema.sql` puis
-`supabase/migrate_from_docs.sql` dans ton projet Supabase existant.
+À suivre après avoir appliqué `supabase/schema.sql`, puis
+`supabase/migrate_from_docs.sql` et `supabase/admin_audit.sql` dans ton projet
+Supabase existant.
 
 ## A. À faire de ton côté dans Supabase (une seule fois)
 
 1. Sauvegarder la base (ou au moins la table `docs`).
 2. SQL Editor → exécuter `supabase/schema.sql`.
 3. SQL Editor → exécuter `supabase/migrate_from_docs.sql`.
-4. Lire le décompte final : les lignes `docs (source, non supprimée)` doivent
+4. SQL Editor → exécuter `supabase/admin_audit.sql`.
+5. Lire le décompte final : les lignes `docs (source, non supprimée)` doivent
    être >= aux lignes des nouvelles tables. Si une ligne manque, c'est
    qu'elle référence un `auth.users` ou une campagne introuvable.
-5. Authentication → URL Configuration : ajouter
+6. Authentication → URL Configuration : ajouter
    `http://localhost:5173/` dans **Site URL** et **Redirect URLs**.
-6. Authentication → Providers → Email : garder la confirmation activée et
+7. Authentication → Providers → Email : garder la confirmation activée et
    vérifier que les e-mails partent bien.
-7. Vérifier/créer un admin :
+8. Vérifier/créer un admin :
    ```sql
    select user_id from public.admins;
    -- sinon :
@@ -23,7 +25,7 @@
    select id from auth.users where email = 'TON_ADMIN@EXEMPLE.COM'
    on conflict (user_id) do nothing;
    ```
-8. Vérifier les politiques actives :
+9. Vérifier les politiques actives :
    ```sql
    select tablename, policyname, cmd, roles
    from pg_policies
@@ -115,8 +117,13 @@ au chargement (hors avertissements Supabase de routine).
 - [ ] Paiement inférieur ou égal au solde → enregistré et visible chez le clippeur.
 - [ ] Saisir un montant puis attendre une mise à jour Realtime → le montant saisi n'est pas perdu.
 - [ ] Clôturer une campagne → elle passe dans « Terminées ».
-- [ ] Supprimer une campagne ayant des dépôts → refus explicite.
+- [ ] Modifier une campagne existante → les champs se pré-remplissent, puis les changements sont enregistrés.
+- [ ] Le bouton « Supprimer » n'est plus proposé ; seule la clôture est accessible.
 - [ ] Upload d'une photo de campagne → image visible sur la carte.
+- [ ] Après validation/refus, l'historique de modération affiche le statut, la date, l'auteur et le motif.
+- [ ] Après un paiement, l'historique des paiements affiche le montant, la date et l'auteur.
+- [ ] Le journal d'administration affiche les actions (validation, refus, vues, retrait, paiement).
+- [ ] Chaque action sensible (paiement, validation, refus, retrait, clôture) demande une confirmation.
 
 ### 7. Temps réel (deux onglets)
 - [ ] Onglet A = clippeur, onglet B = admin.

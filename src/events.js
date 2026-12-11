@@ -10,8 +10,8 @@ import {
   updateViews,
 } from "./features/clips.js";
 import {
-  deleteCampaign,
   setCampaignImage,
+  startEditCampaign,
   toggleCampaign,
 } from "./features/campaigns.js";
 import { recordPayout } from "./features/payouts.js";
@@ -23,7 +23,7 @@ const ADMIN_ACTIONS = new Set([
   "delclip",
   "pay",
   "tog",
-  "delc",
+  "editc",
 ]);
 
 function markSeen(id) {
@@ -39,6 +39,13 @@ function markSeen(id) {
 
 function onClick(event) {
   const target = event.target;
+
+  const adminTab = target.closest("[data-admin-tab]");
+  if (adminTab) {
+    ui.adminTab = adminTab.dataset.adminTab;
+    emit("render");
+    return;
+  }
 
   const deposit = target.closest("[data-dep]");
   if (deposit) {
@@ -110,8 +117,8 @@ function onClick(event) {
     case "tog":
       toggleCampaign(id);
       break;
-    case "delc":
-      deleteCampaign(id);
+    case "editc":
+      startEditCampaign(id);
       break;
   }
 }

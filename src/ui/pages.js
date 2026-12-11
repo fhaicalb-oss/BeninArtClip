@@ -1,8 +1,19 @@
 /** Rendu de chaque section. Les données viennent du store, jamais du DOM. */
-import { $, $$, dateFr, esc, fc, fv, httpUrl } from "../utils.js";
+import {
+  $,
+  $$,
+  dateFr,
+  dateTimeFr,
+  esc,
+  fc,
+  fv,
+  httpUrl,
+  timeOf,
+} from "../utils.js";
 import { data, session, ui } from "../store.js";
 import { MIN_PAYOUT } from "../config.js";
 import {
+  actorName,
   backgroundFor,
   clipperName,
   daysLeft,
@@ -13,6 +24,7 @@ import {
   payOf,
   spentOf,
   statsFor,
+  statusTag,
 } from "../domain.js";
 import { campaignCard, statBlock, submissionRow } from "./components.js";
 import { navigate } from "./navigation.js";
@@ -215,10 +227,47 @@ export function renderRanking() {
     .join("");
 }
 
+const ADMIN_TABS = ["moderation", "campaigns", "clips", "payouts", "stats"];
+
+const timeOrCreated = (row) => timeOf(row.created_at);
+
+const actionLabel = (action) =>
+  ({
+    submission_approved: "Dépôt validé",
+    submission_rejected: "Dépôt refusé",
+    clip_views_changed: "Vues modifiées",
+    clip_removed: "Clip retiré",
+    payout_recorded: "Paiement enregistré",
+  })[action] || action;
+
+function detailLine(details) {
+  if (!details) return "";
+  if (typeof details === "string") return details;
+  return Object.entries(details)
+    .map(([key, value]) => {
+      const text =
+        value && typeof value === "object" ? JSON.stringify(value) : String(value);
+      return `${key} : ${text}`;
+    })
+    .join(" · ");
+}
+
 export function renderAdmin() {
+  if (!ADMIN_TABS.includes(ui.adminTab)) ui.adminTab = "moderation";
+
   /* Les champs de l'admin sont régénérés : on conserve ce qui est en cours de saisie. */
   const viewDrafts = draftValues("#clipList input[type=number]");
   const payDrafts = draftValues("#payList input[type=number]");
+
+  $$("[data-admin-tab]").forEach((button) => {
+    const active = button.dataset.adminTab === ui.adminTab;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-selected", String(active));
+    button.setAttribute("aria-controls", `admin-panel-${button.dataset.adminTab}`);
+  });
+  $$(".admin-panel").forEach((panel) => {
+    panel.hidden = panel.id !== `admin-panel-${ui.adminTab}`;
+  });
 
   const pending = data.submissions.filter((row) => row.status === "pending");
   $("#nPend").textContent = pending.length;
@@ -248,11 +297,29 @@ export function renderAdmin() {
       )
       .join("") || walletEmpty("Rien à modérer. 🎉");
 
+  const moderated = data.submissions
+    .filter((row) => row.status !== "pending")
+    .slice()
+    .sort(
+      (a, b) =>
+        (timeOf(b.reviewed_at) || timeOrCreated(b)) -
+        (timeOf(a.reviewed_at) || timeOrCreated(a)),
+    );
+  $("#modHistory").innerHTML =
+    moderated
+      .map((row) => {
+        const note = row.review_note
+          ? `<p class="mu">Motif : ${esc(row.review_note)}</p>`
+          : "";
+        return `<div class="card"><div class="row"><b>${esc(clipperName(row.user_id))}</b>${statusTag(row.status)}</div><p class="mu">${esc(findCampaign(row.camp_id)?.title || "campagne indisponible")} · ${dateTimeFr(row.reviewed_at || row.created_at)} · par ${esc(actorName(row.reviewed_by))}</p>${note}<p class="mu"><a href="${esc(row.url)}" target="_blank" rel="noopener">Voir le clip</a></p></div>`;
+      })
+      .join("") || walletEmpty("Aucune décision de modération pour l’instant.");
+
   $("#clipList").innerHTML =
     data.clips
       .map((clip) => {
         const inputId = `v${clip.id}`;
-        return `<div class="card"><div class="row"><b>${esc(clipperName(clip.user_id))}</b><span class="mu">${esc(findCampaign(clip.camp_id)?.title || "campagne indisponible")}</span></div><p class="mu"><a href="${esc(clip.url)}" target="_blank" rel="noopener">${esc(clip.url)}</a></p><div class="row"><input type="number" min="0" step="1" value="${esc(viewDrafts.get(inputId) ?? clip.views ?? 0)}" id="${esc(inputId)}" style="width:130px;margin:0"><b>${fc(gainOf(clip))}</b><span><button class="b sm" data-a="views" data-id="${esc(clip.id)}">OK</button> <button class="b sm d" data-a="delclip" data-id="${esc(clip.id)}">Retirer</button></span></div></div>`;
+        return `<div class="card"><div class="row"><b>${esc(clipperName(clip.user_id))}</b><span class="mu">${esc(findCampaign(clip.camp_id)?.title || "campagne indisponible")}</span></div><p class="mu"><a href="${esc(clip.url)}" target="_blank" rel="noopener">${esc(clip.url)}</a></p><div class="row"><input type="number" min="0" step="1" value="${esc(viewDrafts.get(inputId) ?? clip.views ?? 0)}" id="${esc(inputId)}" style="width:130px;margin:0"><b>${fc(gainOf(clip))}</b><span><button class="b sm" data-a="views" data-id="${esc(clip.id)}">OK</button> <button class="b sm d" data-a="delclip" data-id="${esc(clip.id)}">Retirer…</button></span></div></div>`;
       })
       .join("") || walletEmpty("Aucun clip validé.");
 
@@ -264,11 +331,33 @@ export function renderAdmin() {
     })
     .join("");
 
+  const payments = data.payouts
+    .slice()
+    .sort((a, b) => timeOrCreated(b) - timeOrCreated(a));
+  $("#payHistory").innerHTML =
+    payments
+      .map(
+        (row) =>
+          `<div class="card row"><span><b>${esc(clipperName(row.user_id))}</b><div class="mu">${dateTimeFr(row.created_at)} · par ${esc(actorName(row.admin_id))}</div></span><b>${fc(row.amount)}</b></div>`,
+      )
+      .join("") || walletEmpty("Aucun paiement enregistré.");
+
+  const logs = (data.adminLog || [])
+    .slice()
+    .sort((a, b) => timeOrCreated(b) - timeOrCreated(a));
+  $("#auditLog").innerHTML =
+    logs
+      .map((row) => {
+        const details = detailLine(row.details);
+        return `<div class="card"><div class="row"><b>${esc(actionLabel(row.action))}</b><span class="mu">${dateTimeFr(row.created_at)}</span></div><p class="mu">Par ${esc(actorName(row.actor))}${row.target ? ` · cible ${esc(row.target)}` : ""}</p>${details ? `<p class="mu">${esc(details)}</p>` : ""}</div>`;
+      })
+      .join("") || walletEmpty("Aucune action tracée pour l’instant.");
+
   $("#admCamps").innerHTML =
     data.campaigns
       .map(
         (campaign) =>
-          `<div class="card row"><span><b>${esc(campaign.title)}</b> ${isLive(campaign) ? '<span class="tag ok">Active</span>' : '<span class="tag no">Clôturée</span>'}</span><span><label class="b sm s" style="display:inline-block;cursor:pointer">📷<input type="file" accept="image/*" data-pc="${esc(campaign.id)}" hidden></label> <button class="b sm s" data-a="tog" data-id="${esc(campaign.id)}">${campaign.status === "closed" ? "Réactiver" : "Clôturer"}</button> <button class="b sm d" data-a="delc" data-id="${esc(campaign.id)}">Supprimer</button></span></div>`,
+          `<div class="card row"><span><b>${esc(campaign.title)}</b> ${isLive(campaign) ? '<span class="tag ok">Active</span>' : '<span class="tag no">Clôturée</span>'}</span><span class="admin-camp-actions"><label class="b sm s" style="display:inline-block;cursor:pointer">📷<input type="file" accept="image/*" data-pc="${esc(campaign.id)}" hidden></label> <button class="b sm s" data-a="editc" data-id="${esc(campaign.id)}">Modifier</button> <button class="b sm s" data-a="tog" data-id="${esc(campaign.id)}">${campaign.status === "closed" ? "Réactiver" : "Clôturer"}</button></span></div>`,
       )
       .join("") || walletEmpty("Aucune campagne.");
 }

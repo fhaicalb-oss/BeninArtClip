@@ -11,7 +11,7 @@
       content="Clippe, partage, gagne : sois payé pour chaque 1 000 vues sur BéninArtclip."
     />
     <title>BéninArtclip – Clippe, partage, gagne</title>
-    <link rel="stylesheet" href="style.css?v=20261201g" />
+    <link rel="stylesheet" href="style.css?v=20261201h" />
   </head>
   <body>
     <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
@@ -304,60 +304,96 @@
             <span class="eb">Gestion de la plateforme</span>
             <h1>Espace admin</h1>
           </div>
-          <button class="b s" data-go="home">Retour à l’espace clippeur</button>
+          <button class="b s" data-go="home">Retour au site</button>
         </div>
         <p id="admMsg" class="mu form-message" aria-live="polite"></p>
-        <div class="grid" id="admStats"></div>
-        <div class="card">
-          <h3>Publier une campagne</h3>
-          <input id="cT" placeholder="Artiste / titre (ex. Laura Smet)" /><input
-            id="cS"
-            placeholder="Titre du son (ex. The Penelopes)"
-          />
-          <textarea
-            id="cD"
-            rows="3"
-            placeholder="Le brief : consignes, règles, hashtags…"
-          ></textarea>
-          <label class="mu">📷 Photo de l’artiste</label
-          ><input id="cI" type="file" accept="image/*" /><input
-            id="cL"
-            type="url"
-            placeholder="Lien du contenu source (Drive, YouTube…)"
-          />
-          <input
-            id="cR"
-            type="number"
-            min="1"
-            step="any"
-            placeholder="FCFA pour 1 000 vues (ex. 500)"
-          /><input
-            id="cB"
-            type="number"
-            min="1"
-            step="1"
-            placeholder="Budget total FCFA (ex. 200000)"
-          />
-          <input id="cE" type="date" /><label class="mu"
-            ><input
-              type="checkbox"
-              id="cBo"
-              style="width: auto; margin-right: 6px"
-            />Campagne boostée ⚡</label
-          ><br /><br />
-          <button class="b" id="addC">Publier la campagne</button>
+
+        <div class="admin-tabs" id="adminTabs" role="tablist">
+          <button data-admin-tab="moderation" class="on" role="tab">
+            Modération
+          </button>
+          <button data-admin-tab="campaigns" role="tab">Campagnes</button>
+          <button data-admin-tab="clips" role="tab">Vues & clips</button>
+          <button data-admin-tab="payouts" role="tab">Paiements</button>
+          <button data-admin-tab="stats" role="tab">Stats</button>
         </div>
-        <h2>Modération <span class="tag w" id="nPend">0</span></h2>
-        <div id="modList"></div>
-        <h2>Clips validés – vues</h2>
-        <p class="mu">
-          Saisis les vues actuelles : les gains se recalculent seuls.
-        </p>
-        <div id="clipList"></div>
-        <h2>Clippeurs et paiements</h2>
-        <div id="payList"></div>
-        <h2>Campagnes</h2>
-        <div id="admCamps"></div>
+
+        <div id="admin-panel-moderation" class="admin-panel" role="tabpanel">
+          <h2>À modérer <span class="tag w" id="nPend">0</span></h2>
+          <div id="modList"></div>
+          <h2>Historique de modération</h2>
+          <p class="mu">Décisions déjà prises, avec motif quand disponible.</p>
+          <div id="modHistory"></div>
+        </div>
+
+        <div id="admin-panel-campaigns" class="admin-panel" role="tabpanel" hidden>
+          <div class="card">
+            <h3 id="campFormTitle">Publier une campagne</h3>
+            <input id="cT" placeholder="Artiste / titre (ex. Laura Smet)" /><input
+              id="cS"
+              placeholder="Titre du son (ex. The Penelopes)"
+            />
+            <textarea
+              id="cD"
+              rows="3"
+              placeholder="Le brief : consignes, règles, hashtags…"
+            ></textarea>
+            <label class="mu">📷 Photo de l’artiste</label
+            ><input id="cI" type="file" accept="image/*" /><input
+              id="cL"
+              type="url"
+              placeholder="Lien du contenu source (Drive, YouTube…)"
+            />
+            <input
+              id="cR"
+              type="number"
+              min="1"
+              step="any"
+              placeholder="FCFA pour 1 000 vues (ex. 500)"
+            /><input
+              id="cB"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Budget total FCFA (ex. 200000)"
+            />
+            <input id="cE" type="date" /><label class="mu"
+              ><input
+                type="checkbox"
+                id="cBo"
+                style="width: auto; margin-right: 6px"
+              />Campagne boostée ⚡</label
+            ><br /><br />
+            <button class="b" id="addC">Publier la campagne</button>
+            <button class="b s" id="cancelCampEdit" hidden>
+              Annuler la modification
+            </button>
+          </div>
+          <h2>Campagnes</h2>
+          <div id="admCamps"></div>
+        </div>
+
+        <div id="admin-panel-clips" class="admin-panel" role="tabpanel" hidden>
+          <h2>Clips validés – vues</h2>
+          <p class="mu">
+            Saisis les vues actuelles : les gains se recalculent seuls.
+          </p>
+          <div id="clipList"></div>
+        </div>
+
+        <div id="admin-panel-payouts" class="admin-panel" role="tabpanel" hidden>
+          <h2>Clippeurs et paiements</h2>
+          <div id="payList"></div>
+          <h2>Historique des paiements</h2>
+          <div id="payHistory"></div>
+          <h2>Journal d’administration</h2>
+          <p class="mu">Qui a fait quoi, et quand (après migration SQL).</p>
+          <div id="auditLog"></div>
+        </div>
+
+        <div id="admin-panel-stats" class="admin-panel" role="tabpanel" hidden>
+          <div class="grid" id="admStats"></div>
+        </div>
       </section>
       
     </main>
@@ -399,7 +435,7 @@
         }
       }
     </script>
-    <script type="module" src="./src/main.js?v=20261201g"></script>
+    <script type="module" src="./src/main.js?v=20261201h"></script>
   
 </body>
 </html>  

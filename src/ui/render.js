@@ -15,7 +15,7 @@ export function render() {
   const adminSectionIsOpen = $("#adm").classList.contains("on");
   $("#admBtn").hidden = !session.admin;
   $("#admBtn").textContent = adminSectionIsOpen
-    ? "↩ Espace clippeur"
+    ? "↩ Quitter l’admin"
     : "🎛 Espace admin";
 
   const authBtn = $("#authBtn");
@@ -28,7 +28,7 @@ export function render() {
     badge.textContent = !session.uid
       ? "Visiteur"
       : session.admin
-        ? "Espace client"
+        ? "Espace admin"
         : "Espace clippeur";
     badge.dataset.role = !session.uid
       ? "guest"

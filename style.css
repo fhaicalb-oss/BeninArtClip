@@ -847,6 +847,53 @@ textarea:focus {
   margin-top: 3px;
 }
 
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+
+.admin-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-tabs button {
+  flex: 0 0 auto;
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  background: var(--c2);
+  color: var(--mu);
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.admin-tabs button.on {
+  border-color: var(--ac);
+  background: color-mix(in srgb, var(--ac) 14%, var(--c2));
+  color: var(--ac);
+}
+
+.admin-panel {
+  animation: rise 0.22s ease both;
+}
+
+.admin-panel h2:not(:first-child) {
+  margin-top: 22px;
+}
+
+.admin-camp-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
 /* -------------------------------------------------------------- navigation */
 
 nav {

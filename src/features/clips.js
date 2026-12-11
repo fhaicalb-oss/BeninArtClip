@@ -46,15 +46,37 @@ export async function submitClip() {
 export async function approveSubmission(id) {
   const submission = data.submissions.find((row) => row.id === id);
   if (!submission || submission.status !== "pending") return;
+  if (!confirm("Valider ce clip et le compter dans les gains du clippeur ?")) {
+    return;
+  }
   await perform(
     () => callRpc("approve_submission", { p_id: id }),
     "Clip validé.",
   );
 }
 
+async function rejectWithAudit(id, reason) {
+  try {
+    await callRpc("reject_submission", { p_id: id, p_reason: reason });
+  } catch (error) {
+    const text = error?.message || String(error);
+    const missingRpc =
+      /could not find the function|function public\.reject_submission|does not exist/i.test(
+        text,
+      );
+    if (!missingRpc) throw error;
+    // Compatibilité avec une base où la migration d'audit n'est pas encore appliquée.
+    await updateWhere("submissions", "id", id, { status: "rejected" });
+  }
+}
+
 export async function rejectSubmission(id) {
+  const submission = data.submissions.find((row) => row.id === id);
+  if (!submission || submission.status !== "pending") return;
+  const reason = prompt("Motif du refus (affiché dans l’historique) :", "");
+  if (reason === null) return;
   await perform(
-    () => updateWhere("submissions", "id", id, { status: "rejected" }),
+    () => rejectWithAudit(id, reason.trim()),
     "Clip refusé.",
   );
 }
@@ -66,6 +88,10 @@ export async function updateViews(id) {
   if (!Number.isInteger(views) || views < 0) {
     return alert("Le nombre de vues doit être un entier positif ou nul.");
   }
+  if (views === Number(clip.views || 0)) return;
+  if (!confirm(`Enregistrer ${views.toLocaleString("fr-FR")} vues pour ce clip ?`)) {
+    return;
+  }
   /* Contrôle rapide pour l'utilisateur ; la RPC refait le contrôle côté serveur. */
   await perform(
     () => callRpc("set_clip_views", { p_id: id, p_views: views }),
@@ -74,6 +100,14 @@ export async function updateViews(id) {
 }
 
 export async function deleteClip(id) {
-  if (!confirm("Retirer ce clip ?")) return;
+  const clip = data.clips.find((row) => row.id === id);
+  if (!clip) return;
+  if (
+    !confirm(
+      "Retirer définitivement ce clip validé ?\n\nSes gains seront annulés et le dépôt repassera en « refusé ». Cette action est tracée dans le journal d’administration.",
+    )
+  ) {
+    return;
+  }
   await perform(() => callRpc("delete_clip", { p_id: id }), "Clip retiré.");
 }

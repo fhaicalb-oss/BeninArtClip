@@ -8,6 +8,7 @@ export const data = {
   clippers: [],
   payouts: [],
   payinfo: [],
+  adminLog: [],
 };
 
 export const session = {
@@ -19,6 +20,7 @@ export const session = {
 export const ui = {
   filter: "cur",
   rankBy: "v",
+  adminTab: "moderation",
   pendingDestination: "home",
 };
 
@@ -59,12 +61,17 @@ export function initStore() {
     data.payinfo = rows;
     emit("change");
   });
+  subscribe("adminLog", (rows) => {
+    data.adminLog = rows;
+    emit("change");
+  });
 }
 
 /** Évite d'afficher des données privées pendant la transition après logout. */
 export function clearPrivateData() {
   data.payinfo = [];
   data.payouts = [];
+  data.adminLog = [];
   emit("change");
 }
 
